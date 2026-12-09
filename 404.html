@@ -2020,7 +2020,23 @@ triggers:
             const SCALE = 10000, MIN_K = 1, MAX_K = 8, HIT = 12;
             const { clusters, photos, total } = data;
 
-            container.innerHTML = '<div class="cmap"><canvas></canvas>'
+            // Night-sky backdrop: a mountain skyline along the bottom edge.
+            const pine = (x, h) => {
+                const w = h * 0.36, b = 200;
+                return `M${x} ${b - h} L${x + w / 2} ${b - h * 0.45} L${x + w * 0.3} ${b - h * 0.45} L${x + w * 0.62} ${b} L${x - w * 0.62} ${b} L${x - w * 0.3} ${b - h * 0.45} L${x - w / 2} ${b - h * 0.45} Z`;
+            };
+            const trees = [[18, 46], [40, 62], [62, 40], [86, 54], [1104, 44], [1128, 66], [1152, 50], [1178, 70]].map(([x, h]) => pine(x, h)).join(' ');
+            const skyline = '<svg class="cmap-mountains" viewBox="0 0 1200 200" preserveAspectRatio="none" aria-hidden="true">'
+                + '<defs><linearGradient id="cmap-far" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6b5a86"/><stop offset="1" stop-color="#2a2440"/></linearGradient>'
+                + '<linearGradient id="cmap-near" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1d2e"/><stop offset="1" stop-color="#0b0c15"/></linearGradient></defs>'
+                + '<path fill="url(#cmap-far)" d="M0 200 L0 120 L60 104 L110 112 L170 78 L205 58 L240 80 L300 74 L350 96 L410 70 L470 40 L515 66 L560 80 L620 90 L690 46 L735 30 L780 62 L850 72 L905 96 L960 64 L1000 44 L1045 70 L1110 84 L1160 76 L1200 92 L1200 200 Z"/>'
+                + '<path fill="rgba(255,226,236,0.55)" d="M190 68 L205 58 L222 70 L212 67 L204 74 L197 67 Z M452 52 L470 40 L490 54 L478 52 L470 60 L462 52 Z M716 40 L735 30 L756 45 L744 42 L735 50 L726 42 Z M984 54 L1000 44 L1018 56 L1008 54 L1000 60 L992 54 Z"/>'
+                + '<path fill="none" stroke="rgba(255,190,170,0.5)" stroke-width="1.2" d="M170 78 L205 58 L240 80 M430 62 L470 40 L515 66 M690 46 L735 30 L780 62 M960 64 L1000 44 L1045 70"/>'
+                + '<path fill="#231f36" opacity="0.92" d="M0 200 L0 150 L90 132 L170 140 L260 116 L330 134 L420 122 L520 140 L610 118 L700 136 L800 124 L890 142 L990 120 L1090 136 L1200 128 L1200 200 Z"/>'
+                + '<path fill="url(#cmap-near)" d="M0 200 L0 172 L110 156 L220 168 L330 152 L440 166 L560 148 L690 166 L820 154 L950 170 L1080 158 L1200 166 L1200 200 Z"/>'
+                + '<path fill="#090a12" d="' + trees + '"/></svg>';
+
+            container.innerHTML = '<div class="cmap"><canvas></canvas>' + skyline
                 + '<div class="cmap-head"></div>'
                 + '<div class="cmap-zoom"><button type="button" aria-label="Zoom in">+</button>'
                 + '<button type="button" aria-label="Zoom out">&minus;</button></div></div>'
@@ -2056,10 +2072,11 @@ triggers:
                 const el = document.createElement('button');
                 el.type = 'button';
                 el.className = 'cmap-card';
+                el.style.setProperty('--c', c.color);
                 el.innerHTML = '<img alt="" decoding="async"><span class="cmap-card-text"><strong></strong><em></em></span>';
                 el.querySelector('img').src = c.thumb;
                 el.querySelector('strong').textContent = c.name;
-                el.querySelector('em').textContent = '(' + c.count.toLocaleString() + ')';
+                el.querySelector('em').textContent = c.count.toLocaleString() + (c.count === 1 ? ' photo' : ' photos');
                 el.addEventListener('pointerenter', () => { focus = i; queueDraw(); });
                 el.addEventListener('pointerleave', () => { focus = -1; queueDraw(); });
                 el.addEventListener('click', () => zoomToCluster(i));
@@ -2068,8 +2085,78 @@ triggers:
             });
 
             let W = 0, H = 0, k = 1, tx = 0, ty = 0, focus = -1, hovered = -1, focusedZoom = -1;
-            const sx = x => x / SCALE * W * k + tx;
-            const sy = y => y / SCALE * H * k + ty;
+            // Base (unzoomed) position. The map keeps clear of the skyline at the bottom.
+            const bx = x => (0.02 + 0.96 * x / SCALE) * W;
+            const by = y => (0.04 + 0.7 * y / SCALE) * H;
+            const sx = x => bx(x) * k + tx;
+            const sy = y => by(y) * k + ty;
+
+            // Each cluster's region: the convex hull of its core photos, rounded by a
+            // thick stroke. Drawn opaque offscreen, then laid down faintly with a rim.
+            const regionCanvas = document.createElement('canvas');
+            const rctx = regionCanvas.getContext('2d');
+            const core = clusters.map((c, ci) => {
+                const own = photos.filter(p => p[2] === ci);
+                const d = own.map(p => Math.hypot(p[0] - c.x, p[1] - c.y)).sort((a, b) => a - b);
+                const cut = d[Math.floor((d.length - 1) * 0.8)];
+                return own.filter(p => Math.hypot(p[0] - c.x, p[1] - c.y) <= cut);
+            });
+            function convexHull(pts) {
+                if (pts.length < 3) return pts;
+                pts = pts.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+                const cross = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+                const lower = [], upper = [];
+                for (const p of pts) {
+                    while (lower.length >= 2 && cross(lower[lower.length - 2], lower[lower.length - 1], p) <= 0) lower.pop();
+                    lower.push(p);
+                }
+                for (let i = pts.length - 1; i >= 0; i--) {
+                    const p = pts[i];
+                    while (upper.length >= 2 && cross(upper[upper.length - 2], upper[upper.length - 1], p) <= 0) upper.pop();
+                    upper.push(p);
+                }
+                return lower.slice(0, -1).concat(upper.slice(0, -1));
+            }
+            function drawRegions() {
+                const pad = 16 * Math.sqrt(k);
+                rctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                rctx.clearRect(0, 0, W, H);
+                rctx.lineJoin = 'round';
+                clusters.forEach((c, i) => {
+                    const hull = convexHull(core[i].map(p => [sx(p[0]), sy(p[1])]));
+                    if (!hull.length) return;
+                    rctx.beginPath();
+                    hull.forEach(([x, y], j) => j ? rctx.lineTo(x, y) : rctx.moveTo(x, y));
+                    rctx.closePath();
+                    // Rim: a slightly wider stroke, then punch out the inside.
+                    rctx.globalCompositeOperation = 'source-over';
+                    rctx.globalAlpha = 0.5;
+                    rctx.strokeStyle = c.color;
+                    rctx.lineWidth = pad * 2 + 2;
+                    rctx.stroke();
+                    rctx.globalCompositeOperation = 'destination-out';
+                    rctx.globalAlpha = 1;
+                    rctx.lineWidth = pad * 2;
+                    rctx.stroke();
+                    rctx.fill();
+                    // Fill.
+                    rctx.globalCompositeOperation = 'source-over';
+                    rctx.globalAlpha = 0.16;
+                    rctx.fillStyle = c.color;
+                    rctx.stroke();
+                    rctx.fill();
+                });
+                rctx.globalAlpha = 1;
+                ctx.globalAlpha = 0.55;
+                ctx.drawImage(regionCanvas, 0, 0, W, H);
+                ctx.globalAlpha = 1;
+            }
+
+            // Fixed stars, in screen fractions so they hold still while zooming.
+            let seed = 11;
+            const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+            const stars = Array.from({ length: 140 }, () => [rand(), rand() * 0.72, rand() * 1.1 + 0.2, rand() * 0.5 + 0.15]);
+
 
             // Cards sit outside their cluster: pushed away from the map's center,
             // then nudged apart until none overlap.
@@ -2077,7 +2164,7 @@ triggers:
                 const M = 10, cx = W / 2, cy = H / 2;
                 cards.forEach(card => {
                     card.w = card.el.offsetWidth; card.h = card.el.offsetHeight;
-                    const ax = card.c.x / SCALE * W, ay = card.c.y / SCALE * H;
+                    const ax = bx(card.c.x), ay = by(card.c.y);
                     let vx = ax - cx, vy = ay - cy;
                     const len = Math.hypot(vx, vy);
                     if (len < W * 0.08) { vx = 1; vy = -0.25; } else { vx /= len; vy /= len; }
@@ -2098,15 +2185,22 @@ triggers:
                     }
                     cards.forEach(c => {
                         c.px = Math.min(W - M - c.w / 2, Math.max(M + c.w / 2, c.px));
-                        c.py = Math.min(H - M - c.h / 2, Math.max(44 + c.h / 2, c.py));
+                        c.py = Math.min(H * 0.88 - c.h / 2, Math.max(44 + c.h / 2, c.py));
                     });
                 }
-                cards.forEach(c => { c.dx = c.px - c.c.x / SCALE * W; c.dy = c.py - c.c.y / SCALE * H; });
+                cards.forEach(c => { c.dx = c.px - bx(c.c.x); c.dy = c.py - by(c.c.y); });
             }
 
             function draw() {
                 ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
                 ctx.clearRect(0, 0, W, H);
+                ctx.fillStyle = '#ffffff';
+                for (const [x, y, r, a] of stars) {
+                    ctx.globalAlpha = a;
+                    ctx.beginPath(); ctx.arc(x * W, y * H, r, 0, Math.PI * 2); ctx.fill();
+                }
+                ctx.globalAlpha = 1;
+                drawRegions();
                 ctx.globalCompositeOperation = 'lighter';
                 const big = (8 + Math.min(k, 3)) * 2.1;
                 for (const p of photos) {
@@ -2124,7 +2218,7 @@ triggers:
                     el.classList.toggle('dim', focus >= 0 && focus !== i);
                     const ex = Math.max(px - w / 2, Math.min(ax, px + w / 2));
                     const ey = Math.max(py - h / 2, Math.min(ay, py + h / 2));
-                    ctx.strokeStyle = focus < 0 || focus === i ? 'rgba(255,255,255,0.75)' : 'rgba(255,255,255,0.15)';
+                    ctx.strokeStyle = c.color + (focus < 0 || focus === i ? '73' : '1f');
                     ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(ex, ey); ctx.stroke();
                 });
 
@@ -2170,8 +2264,8 @@ triggers:
                 focusedZoom = i;
                 const c = clusters[i], nk = 2.8;
                 animateTo(nk,
-                    Math.min(0, Math.max(W - W * nk, W / 2 - c.x / SCALE * W * nk)),
-                    Math.min(0, Math.max(H - H * nk, H / 2 - c.y / SCALE * H * nk)));
+                    Math.min(0, Math.max(W - W * nk, W / 2 - bx(c.x) * nk)),
+                    Math.min(0, Math.max(H - H * nk, H / 2 - by(c.y) * nk)));
             }
 
             const [zoomIn, zoomOut] = root.querySelectorAll('.cmap-zoom button');
@@ -2180,7 +2274,8 @@ triggers:
 
             function resize() {
                 W = root.clientWidth; H = root.clientHeight;
-                canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+                canvas.width = regionCanvas.width = Math.round(W * dpr);
+                canvas.height = regionCanvas.height = Math.round(H * dpr);
                 k = 1; tx = 0; ty = 0; focusedZoom = -1;
                 layoutCards();
                 draw();
