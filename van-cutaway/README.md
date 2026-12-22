@@ -1,6 +1,6 @@
 # Van cutaway
 
-`index.html` is an explorable cutaway of the van at ethan.dev/van. Click a part for what it does, what it cost, its size and where those numbers came from. Serve the folder over http; it fetches `van.glb`, `parts.json` and the sky.
+The model and stills behind ethan.dev/van/cutaway. The page itself is `content/van/cutaway.html`, put inside the site's header and styles by `scripts/python/build_van.py`; `index.html` here only redirects to it. It loads `van.glb`, `parts.json`, the light and the stills from this folder.
 
 ## How it is made
 

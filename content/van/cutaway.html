@@ -1,0 +1,241 @@
+<style>
+/* The van on the page itself: no box, no backdrop, the site's own colours. */
+.cut-stage { position: relative; height: min(56vh, 62vw, 520px); min-height: 240px; margin: -0.75rem 0 0.75rem; }
+.cut-stage canvas { display: block; width: 100%; height: 100%; outline: none; }
+.cut-loading { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; color: var(--text-dim); }
+.cut-tip { position: absolute; display: none; pointer-events: none; white-space: nowrap; font-family: var(--font-headings); font-size: 0.75rem; padding: 0.3rem 0.6rem; border-radius: 6px; background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+.cut-tools { display: flex; flex-wrap: wrap; gap: 0.4rem 1.2rem; align-items: center; font-family: var(--font-headings); font-size: 0.8rem; color: var(--text-dim); margin: 0 0 2rem; }
+.cut-tools label { display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; }
+.cut-tools input { accent-color: var(--text); margin: 0; }
+.cut-tools button { all: unset; cursor: pointer; border-bottom: 1px solid var(--border); }
+.cut-tools button:hover, .cut-tools label:hover { color: var(--text); }
+.cut-tools button:focus-visible { outline: 2px solid var(--text-dim); outline-offset: 3px; }
+.cut-info { margin: 0 0 2.75rem; }
+.cut-info h2 { font-family: var(--font-headings); font-size: 1.3rem; line-height: 1.25; margin: 0 0 0.25rem; }
+.cut-price { font-family: var(--font-headings); color: var(--text-dim); margin: 0 0 1rem; }
+.cut-info p { margin: 0 0 0.8rem; line-height: 1.6; }
+.cut-info table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin: 1rem 0; }
+.cut-info td { border-top: 1px solid var(--border); padding: 0.45rem 0; vertical-align: top; }
+.cut-info td:first-child { color: var(--text-dim); width: 45%; padding-right: 1rem; }
+.cut-info .cut-src { color: var(--text-dim); font-size: 0.85rem; }
+.cut-info a { color: var(--text); text-underline-offset: 2px; }
+.cut-search { width: 100%; box-sizing: border-box; font: inherit; font-size: 1rem; color: var(--text); background: transparent; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; padding: 0.5rem 0; margin: 0 0 1rem; outline: none; }
+.cut-search:focus { border-bottom-color: var(--text); }
+.cut-cat { font-family: var(--font-headings); font-size: 0.72rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-dim); margin: 1.4rem 0 0.3rem; }
+.cut-part { all: unset; box-sizing: border-box; display: flex; justify-content: space-between; gap: 1rem; width: 100%; cursor: pointer; padding: 0.4rem 0; border-top: 1px solid var(--border); line-height: 1.4; }
+.cut-part:hover span:first-child, .cut-part:focus-visible span:first-child, .cut-part.is-on span:first-child { text-decoration: underline; text-underline-offset: 3px; }
+.cut-part.is-on { font-weight: 700; }
+.cut-part span:last-child { color: var(--text-dim); white-space: nowrap; }
+.cut-stills { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 1rem; margin-top: 0.75rem; }
+.cut-stills img { width: 100%; height: auto; display: block; border-radius: 8px; margin: 0; }
+</style>
+            <div class="cut-stage" id="cut-stage">
+                <div class="cut-loading" id="cut-loading">Loading the van…</div>
+                <div class="cut-tip" id="cut-tip"></div>
+            </div>
+            <div class="cut-tools">
+                <label><input type="checkbox" data-layer="roof" checked> Roof and solar</label>
+                <label><input type="checkbox" data-layer="shell" checked> Body</label>
+                <label><input type="checkbox" data-layer="layers" checked> Insulation</label>
+                <button type="button" id="cut-reset">Reset view</button>
+            </div>
+            <section class="cut-info" id="cut-info" aria-live="polite"><p class="cut-src">Drag to look around. Click any part to see what it does, what it cost and how big it is.</p></section>
+            <section>
+                <h2 class="van-section-title">Every part</h2>
+                <input class="cut-search" id="cut-q" type="search" placeholder="Search parts, e.g. battery, solar, fridge" aria-label="Search parts">
+                <div id="cut-list"></div>
+            </section>
+            <details class="van-video">
+                <summary>Still Views</summary>
+                <div class="van-prose cut-stills">
+                    <img src="/van-cutaway/render-hero.jpg" alt="The van, cut open" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-front.jpg" alt="Front three-quarter" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-rear.jpg" alt="Rear doors open, bed over the gear garage" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-galley.jpg" alt="Galley, desk and turned seat" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-battery.jpg" alt="Battery bench over the wheel well" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-garage.jpg" alt="Garage with bike, totes, water tank and chargers" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-bed.jpg" alt="The bed, from the galley" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-desk.jpg" alt="Desk at the passenger seat" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-bike.jpg" alt="Bike on its fork mount" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-roof.jpg" alt="Roof with rack, solar, fan and recovery boards" loading="lazy" decoding="async">
+                    <img src="/van-cutaway/render-top.jpg" alt="Plan view with the roof removed" loading="lazy" decoding="async">
+                </div>
+            </details>
+            <script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/",
+               "three-mesh-bvh": "https://unpkg.com/three-mesh-bvh@0.8.3/build/index.module.js" } }
+            </script>
+            <script type="module">
+const $ = id => document.getElementById(id);
+const ASSETS = '/van-cutaway/';
+const DATA = await (await fetch(ASSETS + 'parts.json')).json();
+const PARTS = Object.fromEntries(DATA.parts.map(p => [p.id, p]));
+const money = n => typeof n === 'number' ? '$' + n.toLocaleString('en-US') : '';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const meshesByPart = {};
+let selected = null, hover = null, view = null;
+
+// ---- parts list: works before the model has loaded, and without WebGL
+const listEl = $('cut-list');
+function renderList(q = '') {
+  q = q.trim().toLowerCase();
+  const byCat = {};
+  for (const p of DATA.parts) if (!q || (p.name + ' ' + p.category + ' ' + p.purpose + ' ' + p.function).toLowerCase().includes(q)) (byCat[p.category] ||= []).push(p);
+  listEl.innerHTML = Object.entries(byCat).sort().map(([c, ps]) => `<div class="cut-cat">${esc(c)}</div>` +
+    ps.map(p => `<button type="button" class="cut-part" data-id="${esc(p.id)}"><span>${esc(p.name)}</span><span>${money(p.price)}</span></button>`).join('')).join('')
+    || '<p class="cut-src">No part matches that.</p>';
+  markList();
+}
+function markList() { listEl.querySelectorAll('.cut-part').forEach(e => e.classList.toggle('is-on', e.dataset.id === selected)); }
+listEl.addEventListener('click', e => {
+  const b = e.target.closest('.cut-part'); if (!b) return;
+  select(b.dataset.id, true);
+  $('cut-stage').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+$('cut-q').oninput = e => renderList(e.target.value);
+renderList();
+
+const fmt = m => `${(m / 0.0254).toFixed(1)} in (${(m * 100).toFixed(0)} cm)`;
+function select(pid, flyTo) {
+  if (view && selected) view.tint(selected, 0);
+  selected = pid; markList();
+  const p = PARTS[pid], size = view && view.measure(pid);
+  const rows = Object.entries(p.spec || {}).map(([k, v]) => [k, v]);
+  if (size) rows.push(['Length in the model', fmt(size.x)], ['Width in the model', fmt(size.z)], ['Height in the model', fmt(size.y)]);
+  $('cut-info').innerHTML = `<h2>${esc(p.name)}</h2>
+    <div class="cut-price">${money(p.price) || 'Not on the cost sheet'}</div>
+    <p>${esc(p.purpose)} ${esc(p.function)}</p>
+    ${p.source ? `<p>${esc(p.source)}</p>` : ''}
+    ${rows.length ? `<table>${rows.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : ''}
+    ${p.src ? `<p class="cut-src">Where the numbers come from: ${esc(p.src)}</p>` : ''}
+    ${p.journal ? `<p><a href="/van/build/${esc(p.journal)}">Read the build journal entry</a></p>` : ''}`;
+  if (view) { view.tint(pid, 2); if (flyTo) view.flyTo(pid); }
+}
+
+// ---- the van
+try { view = await makeView(); if (selected) select(selected, true); }
+catch (e) {
+  console.warn('[cutaway] 3D view unavailable', e);
+  $('cut-loading').innerHTML = '<img src="' + ASSETS + 'render-hero.jpg" alt="The van, cut open" style="max-width:100%;max-height:100%;border-radius:8px">';
+}
+
+async function makeView() {
+  const THREE = await import('three');
+  const [{ OrbitControls }, { GLTFLoader }, { RGBELoader }, { MeshoptDecoder }, bvh] = await Promise.all([
+    import('three/addons/controls/OrbitControls.js'), import('three/addons/loaders/GLTFLoader.js'),
+    import('three/addons/loaders/RGBELoader.js'), import('three/addons/libs/meshopt_decoder.module.js'), import('three-mesh-bvh')]);
+  THREE.BufferGeometry.prototype.computeBoundsTree = bvh.computeBoundsTree;
+  THREE.Mesh.prototype.raycast = bvh.acceleratedRaycast;
+
+  const stage = $('cut-stage'), tip = $('cut-tip');
+  // Transparent canvas: the page's own background shows, light or dark.
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setClearColor(0x000000, 0);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 0.95;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  const [sky, gltf] = await Promise.all([new RGBELoader().loadAsync(ASSETS + 'goegap_1k.hdr'),
+    new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(ASSETS + 'van.glb')]);
+  sky.mapping = THREE.EquirectangularReflectionMapping; scene.environment = sky; scene.environmentIntensity = 0.55;
+  const sun = new THREE.DirectionalLight(0xfff6ea, 2.4); sun.position.set(5, 8, 7); sun.target.position.set(2.5, 1, 0);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: 1, far: 25 });
+  scene.add(sun, sun.target);
+  const cabin = new THREE.PointLight(0xffd9ad, 3.2, 5, 1.6); cabin.position.set(2, 2.45, 0); scene.add(cabin);
+  // The ground is only the van's shadow on the page.
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.ShadowMaterial({ opacity: 0.22 }));
+  ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+  const pickable = [];
+  gltf.scene.traverse(o => {
+    if (!o.isMesh) return;
+    let n = o, pid, layer; while (n && !(pid = n.userData && n.userData.part)) n = n.parent;
+    n = o; while (n && !(layer = n.userData && n.userData.layer)) n = n.parent;
+    const m = o.material = o.material.clone(), clear = m.transmission > 0;
+    o.userData.layer = layer; o.castShadow = o.receiveShadow = !clear;
+    // Glass as plain blending: real transmission redraws the van every frame.
+    if (clear) { m.opacity = o.name.includes('smoke') ? 0.75 : m.color.r < 0.6 ? 0.42 : 0.2; m.transmission = 0; m.transparent = true; m.depthWrite = false; m.roughness = Math.min(m.roughness, 0.12); }
+    o.userData.base = m.emissive ? m.emissive.clone() : null;
+    if (pid) { o.userData.pid = pid; (meshesByPart[pid] ||= []).push(o); pickable.push(o); }
+  });
+  scene.add(gltf.scene);
+  renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
+  (function index(i) { if (i < pickable.length) { pickable[i].geometry.computeBoundsTree(); setTimeout(index, 0, i + 1); } })(0);
+
+  const camera = new THREE.PerspectiveCamera(34, 1, 0.05, 200);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.maxPolarAngle = Math.PI / 2 - 0.02; controls.minDistance = 0.5; controls.maxDistance = 22;
+  // The page scrolls past the van; the wheel zooms only after a click on it.
+  controls.enableZoom = matchMedia('(pointer: coarse)').matches;
+  renderer.domElement.style.touchAction = 'pan-y';
+  stage.addEventListener('pointerleave', e => { tip.style.display = 'none'; if (e.pointerType === 'mouse') controls.enableZoom = false; });
+
+  const HOME = { pos: new THREE.Vector3(1.35, 2.15, 8.5), target: new THREE.Vector3(2.4, 1.3, 0) };
+  const home = () => HOME.target.clone().add(HOME.pos.clone().sub(HOME.target).multiplyScalar(Math.max(1, 1.5 / camera.aspect)));
+  function resize() { const w = stage.clientWidth, h = stage.clientHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+  resize(); camera.position.copy(home()); controls.target.copy(HOME.target);
+  new ResizeObserver(resize).observe(stage);
+
+  let anim = null;
+  function fly(pos, target) {
+    const p0 = camera.position.clone(), t0 = controls.target.clone(), start = performance.now();
+    anim = now => { const k = Math.min(1, (now - start) / 700), e = k * k * (3 - 2 * k);
+      camera.position.lerpVectors(p0, pos, e); controls.target.lerpVectors(t0, target, e); if (k >= 1) anim = null; };
+  }
+  const GLOW = [null, new THREE.Color(0x0a1220), new THREE.Color(0x2a1a02)];
+  const tint = (pid, level) => { for (const m of meshesByPart[pid] || []) if (m.material.emissive) m.material.emissive.copy(level ? GLOW[level] : m.userData.base); };
+  const boxOf = pid => { const b = new THREE.Box3(); for (const m of meshesByPart[pid] || []) b.expandByObject(m); return b; };
+  const api = {
+    tint,
+    measure: pid => { const b = boxOf(pid); return b.isEmpty() ? null : b.getSize(new THREE.Vector3()); },
+    flyTo: pid => {
+      if (pid === 'van') return fly(home(), HOME.target);
+      const b = boxOf(pid); if (b.isEmpty()) return;
+      const c = b.getCenter(new THREE.Vector3()), r = Math.max(b.getSize(new THREE.Vector3()).length(), 0.6);
+      fly(c.clone().add(camera.position.clone().sub(controls.target).normalize().multiplyScalar(r * 1.9 + 0.6)), c);
+    },
+  };
+
+  const ray = new THREE.Raycaster(), ptr = new THREE.Vector2(); ray.firstHitOnly = true;
+  function pick(e) {
+    const r = renderer.domElement.getBoundingClientRect();
+    ptr.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+    ray.setFromCamera(ptr, camera);
+    const hit = ray.intersectObjects(pickable.filter(m => m.visible), false)[0];
+    return hit ? hit.object.userData.pid : null;
+  }
+  let down = null, queued = null;
+  renderer.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; controls.enableZoom = true; });
+  renderer.domElement.addEventListener('pointerup', e => {
+    if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const pid = pick(e); if (pid) select(pid, false); }
+  });
+  renderer.domElement.addEventListener('pointermove', e => {
+    if (e.buttons || e.pointerType !== 'mouse') { tip.style.display = 'none'; return; }
+    if (!queued) requestAnimationFrame(() => {
+      const q = queued; queued = null; const pid = pick(q);
+      if (pid !== hover) { if (hover && hover !== selected) tint(hover, 0); hover = pid; if (pid && pid !== selected) tint(pid, 1); }
+      renderer.domElement.style.cursor = pid ? 'pointer' : 'grab';
+      tip.style.display = pid ? 'block' : 'none';
+      if (pid) {
+        const p = PARTS[pid], r = stage.getBoundingClientRect(); tip.textContent = p.name + (money(p.price) ? ' · ' + money(p.price) : '');
+        tip.style.left = Math.max(0, Math.min(q.clientX - r.left + 14, r.width - tip.offsetWidth)) + 'px'; tip.style.top = (q.clientY - r.top + 14) + 'px';
+      }
+    });
+    queued = e;
+  });
+  document.querySelectorAll('.cut-tools [data-layer]').forEach(cb => {
+    const apply = () => { gltf.scene.traverse(o => { if (o.isMesh && o.userData.layer === cb.dataset.layer) o.visible = cb.checked; }); renderer.shadowMap.needsUpdate = true; };
+    cb.onchange = apply; if (!cb.checked) apply();
+  });
+  $('cut-reset').onclick = () => fly(home(), HOME.target);
+
+  $('cut-loading').remove();
+  stage.prepend(renderer.domElement);
+  let onScreen = true;
+  new IntersectionObserver(es => { onScreen = es[es.length - 1].isIntersecting; }).observe(stage);
+  renderer.setAnimationLoop(now => { if (!onScreen) return; if (anim) anim(now); controls.update(); renderer.render(scene, camera); });
+  return api;
+}
+            </script>

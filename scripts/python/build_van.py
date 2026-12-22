@@ -15,6 +15,7 @@ Routes generated (real static HTML, so deep links / refresh / no-JS all work):
   content/van/costs/_index.md + csv  -> /van/costs/index.html        (cost breakdown)
   content/van/musings/*.md           -> /van/musings/<slug>/index.html (short articles)
   content/van/lanscapes.md           -> /van/lanscapes/index.html    (single page)
+  content/van/cutaway.html           -> /van/cutaway/index.html      (3D cutaway; its model lives in /van-cutaway)
 """
 
 import csv
@@ -689,6 +690,7 @@ FOLLOW_ALONG = [
     ("\U0001F5FA️", "Past Routes", "/van/routes"),
 ]
 DOCUMENTATION = [
+    ("\U0001F690", "Van Cutaway", "/van/cutaway"),
     ("\U0001F4C9", "Cost Breakdown", "/van/costs"),
     ("\U0001F4A1", "Vanspiration", "/van/resources"),
     ("\U0001F4AD", "Musings", "/van/musings"),
@@ -1145,8 +1147,27 @@ SINGLE_PAGES = []
 REDIRECTS = {"prep": "/van/musings/storage", "misc": "/van/musings/packing"}
 
 
-def render_redirect(old, target, out_root: Path):
-    out = out_root / "van" / old / "index.html"
+def render_cutaway_page(src: Path, out_root: Path):
+    """The 3D cutaway: an HTML fragment inside the same shell as every van page."""
+    title = "Van Cutaway"
+    description = "The van, cut open in 3D. Click any part to see what it does, what it cost and how big it is."
+    body = f'''            {crumbs([("Van", "/van"), (title, None)])}
+            <header class="van-header">
+                <h1>\U0001F690 {title}</h1>
+                <div class="van-intro"><p>The van, cut open. Built from the build photos and published part sizes, with prices from the <a href="/van/costs">cost breakdown</a>.</p></div>
+            </header>
+{src.read_text(encoding="utf-8").rstrip()}
+            <p class="van-back"><a href="/van">← Back to Van</a></p>'''
+    out = out_root / "van" / "cutaway" / "index.html"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(page_shell(title=f"{title} — Van", description=description,
+                              canonical=f"{SITE}/van/cutaway", image=f"{SITE}/van-cutaway/render-hero.jpg",
+                              body=body), encoding="utf-8")
+    return out
+
+
+def render_redirect(old, target, out_root: Path, base="van"):
+    out = out_root / base / old / "index.html"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(f'''<!doctype html>
 <html lang="en">
@@ -1208,6 +1229,12 @@ def main():
         p = content_root / f"{name}.md"
         if p.exists():
             built.append(render_single_page(name, p, out_root))
+
+    # The 3D cutaway, and its first address
+    cutaway = content_root / "cutaway.html"
+    if cutaway.exists():
+        built.append(render_cutaway_page(cutaway, out_root))
+        built.append(render_redirect("van-cutaway", "/van/cutaway", out_root, base=""))
 
     for old, target in REDIRECTS.items():
         built.append(render_redirect(old, target, out_root))
