@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Van cutaway: every part, what it does, what it cost</title>
+<style>
+:root { --bg:#0f1113; --panel:#171a1d; --line:#2a2f34; --ink:#e9ecef; --dim:#9aa3ab; --accent:#f2b84b; --blue:#4d8dff; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.5 -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", sans-serif; }
+a { color:var(--accent); }
+header { padding:28px 32px 8px; max-width:1500px; margin:auto; }
+h1 { font-size:30px; margin:0 0 6px; letter-spacing:-0.01em; }
+.sub { color:var(--dim); max-width:900px; }
+.stats { display:flex; gap:14px; flex-wrap:wrap; margin:18px 0 6px; }
+.stat { background:var(--panel); border:1px solid var(--line); border-radius:10px; padding:10px 16px; min-width:150px; }
+.stat b { display:block; font-size:22px; }
+.stat span { color:var(--dim); font-size:13px; }
+section { max-width:1500px; margin:auto; padding:10px 32px 24px; }
+h2 { font-size:19px; margin:18px 0 10px; }
+.gallery { display:grid; grid-template-columns: 1fr 220px; gap:12px; }
+.gallery .main { position:relative; border-radius:12px; overflow:hidden; border:1px solid var(--line); background:#000; }
+.gallery .main img { width:100%; display:block; }
+.gallery .main .cap { position:absolute; left:0; right:0; bottom:0; padding:10px 14px; background:linear-gradient(transparent, rgba(0,0,0,.75)); font-size:14px; }
+.thumbs { display:flex; flex-direction:column; gap:8px; max-height:760px; overflow:auto; }
+.thumbs button { all:unset; cursor:pointer; border-radius:8px; overflow:hidden; border:2px solid transparent; position:relative; }
+.thumbs button.on { border-color:var(--accent); }
+.thumbs img { width:100%; display:block; }
+.thumbs span { position:absolute; left:6px; bottom:4px; font-size:12px; text-shadow:0 1px 3px #000; }
+.explore { display:grid; grid-template-columns: 300px 1fr 360px; gap:12px; height:78vh; min-height:560px; }
+.col { background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:auto; }
+#list { padding:8px 0; }
+#list input { width:calc(100% - 20px); margin:4px 10px 8px; padding:8px 10px; border-radius:8px; border:1px solid var(--line); background:#0c0e10; color:var(--ink); }
+.cat { padding:8px 14px 2px; color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.06em; display:flex; justify-content:space-between; }
+.item { padding:6px 14px; cursor:pointer; display:flex; justify-content:space-between; gap:8px; font-size:14px; }
+.item:hover { background:#20252a; }
+.item.on { background:#2a2414; color:var(--accent); }
+.item .p { color:var(--dim); white-space:nowrap; }
+#stage { position:relative; overflow:hidden; }
+#stage canvas { display:block; width:100%; height:100%; }
+#tip { position:absolute; pointer-events:none; background:rgba(0,0,0,.8); padding:4px 8px; border-radius:6px; font-size:13px; display:none; }
+.tools { position:absolute; top:10px; left:10px; display:flex; flex-wrap:wrap; gap:6px; }
+.tools label, .tools button { background:rgba(20,22,25,.85); border:1px solid var(--line); border-radius:8px; padding:5px 9px; font-size:13px; color:var(--ink); cursor:pointer; user-select:none; }
+.hint { position:absolute; bottom:10px; left:12px; color:var(--dim); font-size:12px; }
+#info { padding:18px; }
+#info h3 { margin:0 0 4px; font-size:19px; }
+#info .tag { display:inline-block; font-size:12px; color:var(--dim); border:1px solid var(--line); border-radius:20px; padding:1px 9px; margin-bottom:10px; }
+#info .price { font-size:26px; font-weight:600; margin:6px 0 2px; }
+#info .k { color:var(--dim); font-size:12px; text-transform:uppercase; letter-spacing:.06em; margin-top:14px; }
+#info table { width:100%; border-collapse:collapse; margin-top:4px; font-size:14px; }
+#info td { border-top:1px solid var(--line); padding:6px 4px; vertical-align:top; }
+#info td:first-child { color:var(--dim); width:45%; }
+.costs table { width:100%; border-collapse:collapse; font-size:14px; }
+.costs td, .costs th { border-top:1px solid var(--line); padding:7px 8px; text-align:left; }
+.costs td.n, .costs th.n { text-align:right; }
+.bar { height:8px; background:var(--accent); border-radius:4px; }
+.note { color:var(--dim); font-size:13px; }
+#loading { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; color:var(--dim); }
+@media (max-width: 1100px) { .explore { grid-template-columns: 1fr; height:auto; } #stage { height:70vh; } .gallery { grid-template-columns:1fr; } .thumbs { flex-direction:row; overflow:auto; } .thumbs button { min-width:150px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>The van, cut open</h1>
+  <div class="sub">A cutaway of the 2020 Ford Transit 350 High Roof conversion documented at <a href="https://ethan.dev/van/">ethan.dev/van</a>. The passenger side is cut open so you can see in. Every part was generated by a Rust program from published sizes and the build photos. Click anything to see what it does, what it cost and how big it is; each one says where its numbers came from. Prices come from the <a href="https://ethan.dev/van/costs">cost breakdown</a>.</div>
+  <div class="stats" id="stats"></div>
+</header>
+
+<section>
+  <h2>Rendered views</h2>
+  <div class="gallery">
+    <div class="main"><img id="shot" alt=""><div class="cap" id="shotcap"></div></div>
+    <div class="thumbs" id="thumbs"></div>
+  </div>
+</section>
+
+<section>
+  <h2>Explore in 3D</h2>
+  <div class="explore">
+    <div class="col" id="list"><input id="q" placeholder="Search parts, e.g. battery, solar, fridge"></div>
+    <div class="col" id="stage">
+      <div id="loading">Loading the model…</div>
+      <div class="tools">
+        <label><input type="checkbox" data-layer="roof" checked> Roof, rack, solar</label>
+        <label><input type="checkbox" data-layer="shell" checked> Body shell</label>
+        <label><input type="checkbox" data-layer="layers" checked> Insulation layers</label>
+        <button id="reset">Reset view</button>
+      </div>
+      <div id="tip"></div>
+      <div class="hint">Drag to orbit · scroll to zoom · right-drag to pan · click a part</div>
+    </div>
+    <div class="col" id="info"></div>
+  </div>
+</section>
+
+<section class="costs">
+  <h2>Where the money went</h2>
+  <div id="costs"></div>
+</section>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.170.0/build/three.module.js",
+               "three/addons/": "https://unpkg.com/three@0.170.0/examples/jsm/",
+               "three-mesh-bvh": "https://unpkg.com/three-mesh-bvh@0.8.3/build/index.module.js" } }
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { RGBELoader } from 'three/addons/loaders/RGBELoader.js';
+import { computeBoundsTree, disposeBoundsTree, acceleratedRaycast } from 'three-mesh-bvh';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+
+const DATA = await (await fetch('parts.json')).json();
+let selected = null, hover = null;
+THREE.BufferGeometry.prototype.computeBoundsTree = computeBoundsTree; THREE.BufferGeometry.prototype.disposeBoundsTree = disposeBoundsTree; THREE.Mesh.prototype.raycast = acceleratedRaycast;
+const PARTS = Object.fromEntries(DATA.parts.map(p => [p.id, p]));
+const money = n => typeof n === 'number' ? '$' + n.toLocaleString('en-US') : 'not on the cost sheet';
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+// ---- stats
+const listed = DATA.parts.filter(p => p.id !== 'van' && typeof p.price === 'number').reduce((a, p) => a + p.price, 0);
+document.getElementById('stats').innerHTML = [
+  [money(DATA.meta.van_price), 'the van'],
+  [money(DATA.meta.conversion_total_from_costs_page), 'conversion, all parts on the cost sheet'],
+  [money(DATA.meta.van_price + DATA.meta.conversion_total_from_costs_page), 'all in'],
+  [DATA.parts.length, 'parts in this model'],
+  [money(listed), 'of the conversion is in the model'],
+].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+
+// ---- renders
+const SHOTS = [['hero', 'The van, cut open'], ['front', 'Front three-quarter'], ['rear', 'Rear doors open: bed over the gear garage'],
+  ['galley', 'Galley, desk and turned seat'], ['battery', 'Battery bench over the wheel well'], ['garage', 'Garage: bike, totes, water tank, chargers'], ['bed', 'The bed, from the galley'], ['desk', 'Lagun desk at the passenger seat'], ['bike', 'Bike on its fork mount'], ['roof', 'Roof: rack, solar, fan, recovery boards'], ['top', 'Plan view, roof removed']];
+const thumbs = document.getElementById('thumbs');
+function show(i) {
+  document.getElementById('shot').src = `render-${SHOTS[i][0]}.jpg`;
+  document.getElementById('shotcap').textContent = SHOTS[i][1];
+  [...thumbs.children].forEach((b, j) => b.classList.toggle('on', i === j));
+}
+SHOTS.forEach(([f, c], i) => { const b = document.createElement('button'); b.innerHTML = `<img src="render-${f}.jpg" alt=""><span>${esc(c)}</span>`; b.onclick = () => show(i); thumbs.append(b); });
+show(0);
+
+// ---- cost table by category
+const cats = {};
+for (const p of DATA.parts) if (p.id !== 'van') (cats[p.category] ||= []).push(p);
+const catTotals = Object.entries(cats).map(([c, ps]) => [c, ps.reduce((a, p) => a + (typeof p.price === 'number' ? p.price : 0), 0)]).sort((a, b) => b[1] - a[1]);
+const max = Math.max(...catTotals.map(c => c[1]));
+document.getElementById('costs').innerHTML = `<table><tr><th>System</th><th class="n">In this model</th><th style="width:45%"></th></tr>` +
+  catTotals.map(([c, t]) => `<tr><td>${esc(c)}</td><td class="n">${money(t)}</td><td><div class="bar" style="width:${(t / max * 100).toFixed(1)}%"></div></td></tr>`).join('') +
+  `</table><p class="note">The model holds ${money(listed)} of the ${money(DATA.meta.conversion_total_from_costs_page)} conversion. The rest of the cost sheet is wiring, tools, small hardware and gear that has no single place in the van (projector, hotspot, chairs, ladder and so on).</p>`;
+
+// ---- list
+const listEl = document.getElementById('list');
+function renderList(q = '') {
+  q = q.toLowerCase();
+  listEl.querySelectorAll('.cat,.item').forEach(e => e.remove());
+  const byCat = {};
+  for (const p of DATA.parts) if (!q || (p.name + ' ' + p.category + ' ' + p.purpose + ' ' + p.function).toLowerCase().includes(q)) (byCat[p.category] ||= []).push(p);
+  for (const [c, ps] of Object.entries(byCat).sort()) {
+    const h = document.createElement('div'); h.className = 'cat'; h.innerHTML = `<span>${esc(c)}</span><span>${money(ps.reduce((a, p) => a + (p.price || 0), 0))}</span>`; listEl.append(h);
+    for (const p of ps) {
+      const d = document.createElement('div'); d.className = 'item'; d.dataset.id = p.id;
+      d.innerHTML = `<span>${esc(p.name)}</span><span class="p">${typeof p.price === 'number' ? money(p.price) : ''}</span>`;
+      d.onclick = () => select(p.id, true); listEl.append(d);
+    }
+  }
+  markList();
+}
+document.getElementById('q').oninput = e => renderList(e.target.value);
+
+// ---- three.js
+const stage = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.toneMapping = THREE.AgXToneMapping; renderer.toneMappingExposure = 0.9; renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+stage.prepend(renderer.domElement);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x15181b);
+const sky = await new RGBELoader().loadAsync('goegap_1k.hdr'); sky.mapping = THREE.EquirectangularReflectionMapping; scene.environment = sky; scene.background = sky; scene.backgroundBlurriness = 0.12; scene.environmentIntensity = 0.55; scene.backgroundIntensity = 0.7;
+const sun = new THREE.DirectionalLight(0xfff1dc, 2.6); sun.position.set(5, 8, 7); sun.target.position.set(2.5, 1, 0); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: 1, far: 24 }); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.01; scene.add(sun, sun.target);
+const cabin = new THREE.PointLight(0xffd9ad, 3.2, 5, 1.6); cabin.position.set(2, 2.45, 0); scene.add(cabin);
+const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 200);
+const controls = new OrbitControls(camera, renderer.domElement); controls.enableDamping = true;
+const HOME = { pos: new THREE.Vector3(1.6, 2.3, 8.6), target: new THREE.Vector3(2.8, 1.25, 0) };
+camera.position.copy(HOME.pos); controls.target.copy(HOME.target);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(16, 96), new THREE.MeshStandardMaterial({ color: 0x8a6a48, roughness: 1 }));
+ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; scene.add(ground);
+
+function resize() { const r = stage.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); camera.aspect = r.width / r.height; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(stage);
+
+const meshesByPart = {}; const pickable = [];
+const gltf = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync('van.glb');
+gltf.scene.traverse(o => {
+  if (!o.isMesh) return;
+  let n = o, pid;
+  while (n && !(pid = n.userData && n.userData.part)) n = n.parent;
+  o.material = o.material.clone();
+  o.userData.baseEmissive = o.material.emissive ? o.material.emissive.clone() : null;
+  let q = o, layer; while (q && !(layer = q.userData && q.userData.layer)) q = q.parent;
+  o.userData.layer = layer; o.castShadow = o.receiveShadow = !(o.material.transmission > 0);
+  if (pid) { o.userData.pid = pid; (meshesByPart[pid] ||= []).push(o); pickable.push(o); }
+});
+scene.add(gltf.scene);
+// See-through parts as plain blended glass: real transmission redraws the whole van every frame.
+const Q = new URLSearchParams(location.search);
+if (!Q.has('realglass')) gltf.scene.traverse(o => { const m = o.isMesh && o.material; if (m && m.transmission > 0) { m.opacity = o.name.includes('smoke') ? 0.75 : m.color.r < 0.6 ? 0.42 : 0.2; m.transmission = 0; m.transparent = true; m.depthWrite = false; m.roughness = Math.min(m.roughness, 0.12); } });
+// Nothing moves, so the shadows are drawn once and again only when a layer is switched.
+renderer.shadowMap.autoUpdate = Q.has('liveshadow'); renderer.shadowMap.needsUpdate = true;
+// index each mesh in idle time so hovering and clicking stay instant
+(function idx(i) { if (i < pickable.length) { pickable[i].geometry.computeBoundsTree(); setTimeout(idx, 0, i + 1); } })(0);
+document.getElementById('loading').remove();
+renderList();
+
+stage.querySelectorAll('[data-layer]').forEach(cb => cb.onchange = () => {
+  gltf.scene.traverse(o => { if (o.isMesh && o.userData.layer === cb.dataset.layer) o.visible = cb.checked; }); renderer.shadowMap.needsUpdate = true;
+});
+const home = () => HOME.target.clone().add(HOME.pos.clone().sub(HOME.target).multiplyScalar(Math.max(1, 1.45 / camera.aspect)));
+document.getElementById('reset').onclick = () => { tip.style.display = 'none'; fly(home(), HOME.target); };
+
+function tint(pid, color) {
+  for (const m of meshesByPart[pid] || []) if (m.material.emissive) m.material.emissive.copy(color ?? m.userData.baseEmissive ?? new THREE.Color(0));
+}
+function markList() { listEl.querySelectorAll('.item').forEach(e => e.classList.toggle('on', e.dataset.id === selected)); }
+function fmt(m) { return `${(m / 0.0254).toFixed(1)} in (${(m * 100).toFixed(0)} cm)`; }
+function select(pid, flyTo) {
+  if (selected) tint(selected, null);
+  selected = pid; tint(pid, new THREE.Color(0x1c1000));
+  markList();
+  const p = PARTS[pid];
+  const box = new THREE.Box3(); for (const m of meshesByPart[pid] || []) box.expandByObject(m);
+  const size = box.getSize(new THREE.Vector3());
+  const measured = meshesByPart[pid] && meshesByPart[pid].length
+    ? `<tr><td>Length (front to back)</td><td>${fmt(size.x)}</td></tr><tr><td>Width (side to side)</td><td>${fmt(size.z)}</td></tr><tr><td>Height</td><td>${fmt(size.y)}</td></tr><tr><td>Height of top above ground</td><td>${fmt(box.max.y)}</td></tr>` : '';
+  const spec = Object.entries(p.spec || {}).map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('');
+  document.getElementById('info').innerHTML = `<span class="tag">${esc(p.category)}</span><h3>${esc(p.name)}</h3>
+    <div class="price">${money(p.price)}</div>
+    <div class="k">What it is for</div><div>${esc(p.purpose)}</div>
+    <div class="k">What it does</div><div>${esc(p.function)}</div>
+    ${p.source ? `<div class="k">Notes</div><div>${esc(p.source)}</div>` : ''}
+    ${spec ? `<div class="k">Specifications</div><table>${spec}</table>` : ''}
+    ${measured ? `<div class="k">Size in this model</div><table>${measured}</table>` : ''}
+    ${p.src ? `<div class="k">Where these numbers come from</div><div class="note">${esc(p.src)}</div>` : ''}
+    ${p.journal ? `<div class="k">Build journal</div><a href="https://ethan.dev/van/build/${esc(p.journal)}" target="_blank" rel="noopener">ethan.dev/van/build/${esc(p.journal)}</a>` : ''}`;
+  if (flyTo && !box.isEmpty()) {
+    const c = box.getCenter(new THREE.Vector3()); const r = Math.max(size.length(), 0.6);
+    const dir = camera.position.clone().sub(controls.target).normalize();
+    fly(c.clone().add(dir.multiplyScalar(r * 1.9 + 0.6)), c);
+  }
+}
+let anim = null;
+function fly(pos, target) {
+  const p0 = camera.position.clone(), t0 = controls.target.clone(), start = performance.now();
+  anim = now => { const k = Math.min(1, (now - start) / 700), e = k * k * (3 - 2 * k);
+    camera.position.lerpVectors(p0, pos, e); controls.target.lerpVectors(t0, target, e); if (k >= 1) anim = null; };
+}
+const ray = Object.assign(new THREE.Raycaster(), { firstHitOnly: true }), ptr = new THREE.Vector2(), tip = document.getElementById('tip');
+function pick(ev) {
+  const r = renderer.domElement.getBoundingClientRect();
+  ptr.set(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(ptr, camera);
+  const hit = ray.intersectObjects(pickable.filter(m => m.visible && m.parent.visible), false)[0];
+  return hit ? hit.object.userData.pid : null;
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (down && Math.hypot(e.clientX - down[0], e.clientY - down[1]) < 5) { const pid = pick(e); if (pid) select(pid, false); }
+});
+let queued = null;
+renderer.domElement.addEventListener('pointermove', e => { if (e.buttons) { tip.style.display = 'none'; return; } if (!queued) requestAnimationFrame(() => { const q = queued; queued = null; onHover(q); }); queued = e; });
+function onHover(e) {
+  const pid = pick(e);
+  if (pid !== hover) { if (hover && hover !== selected) tint(hover, null); hover = pid; if (pid && pid !== selected) tint(pid, new THREE.Color(0x0a1220)); }
+  renderer.domElement.style.cursor = pid ? 'pointer' : 'grab';
+  if (pid) { const r = stage.getBoundingClientRect(); tip.style.display = 'block'; tip.style.left = (e.clientX - r.left + 14) + 'px'; tip.style.top = (e.clientY - r.top + 10) + 'px';
+    const p = PARTS[pid]; tip.textContent = p.name + (typeof p.price === 'number' ? ' · ' + money(p.price) : ''); }
+  else tip.style.display = 'none';
+}
+resize(); camera.position.copy(home()); select('van', false);
+renderer.setAnimationLoop(now => { if (anim) anim(now); controls.update(); renderer.render(scene, camera); });
+</script>
+</body>
+</html>

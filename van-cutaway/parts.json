@@ -1,0 +1,629 @@
+{
+ "meta": {
+  "van": "2020 Ford Transit 350 High Roof 148 in WB",
+  "units": "metres in the model; inches shown alongside",
+  "conversion_listed_here": 13175,
+  "conversion_total_from_costs_page": 20074,
+  "van_price": 40000,
+  "source": "https://ethan.dev/van and https://ethan.dev/van/costs"
+ },
+ "parts": [
+  {
+   "name": "2020 Ford Transit 350 High Roof, 148 in WB",
+   "category": "Vehicle",
+   "purpose": "The base vehicle and the house.",
+   "function": "Rear-wheel drive, so weight sits over the driven wheels on steep mountain roads; high roof so you can stand up and fit a gear garage under the bed.",
+   "price": 40000,
+   "spec": {
+    "Overall length": "235.5 in",
+    "Overall height": "109.4 in",
+    "Body width": "81.3 in",
+    "Wheelbase": "147.6 in",
+    "Cargo length": "143.6 in",
+    "Cargo height": "81.5 in",
+    "Between wheel wells": "54.8 in"
+   },
+   "source": "Bought new, March 2021; financed through the dealer, then refinanced at about 1% APR.",
+   "journal": "purchase-van",
+   "id": "van",
+   "src": "Overall sizes: Transit 148 in high-roof guides; 148 in regular length is assumed, the site does not say"
+  },
+  {
+   "name": "Factory glass",
+   "category": "Vehicle",
+   "purpose": "Windshield and cab windows.",
+   "function": "Covered at night with insulated window covers.",
+   "price": null,
+   "spec": {},
+   "id": "glass",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "id": "window-covers",
+   "name": "Insulated window covers",
+   "category": "Comfort",
+   "purpose": "Privacy and a thermal break on every window.",
+   "function": "Reflective quilted covers held by magnets; cut heat loss through the glass at night and heat gain by day.",
+   "price": 410,
+   "spec": {
+    "Set": "windshield, cab doors, rear and slider windows"
+   },
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Rear barn doors (shown open)",
+   "category": "Vehicle",
+   "purpose": "Garage access for bikes, boards and tubs.",
+   "function": "Swing wide for the garage. The inner panels show their sound-deadening foil.",
+   "price": null,
+   "spec": {},
+   "id": "rear-doors",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Falken Wildpeak AT3W 255/70R16 (x4)",
+   "category": "Vehicle",
+   "purpose": "All-terrain tires for forest roads, snow and sand.",
+   "function": "All-terrain tread for dirt, sand and snow.",
+   "price": 686,
+   "spec": {
+    "Size": "255/70R16",
+    "Overall diameter": "30.1 in",
+    "Section width": "10.2 in"
+   },
+   "journal": "all-terrain-tires",
+   "id": "tires",
+   "src": "Size from the cost sheet; diameter and width from tire dealers"
+  },
+  {
+   "name": "Kilmat 50 mil sound deadening",
+   "category": "Insulation",
+   "purpose": "Stops the bare steel panels ringing on the road.",
+   "function": "Butyl and aluminium foil mat rolled onto the centre of each large panel; damps vibration, the main source of road noise.",
+   "price": 72,
+   "spec": {
+    "Thickness": "50 mil",
+    "Bought": "25 sq ft"
+   },
+   "journal": "sound-deadening",
+   "id": "kilmat",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "3M Thinsulate SM600L",
+   "category": "Insulation",
+   "purpose": "Keeps the van warm in snow and cool in desert sun.",
+   "function": "Fibre batts glued to the steel with 3M 90 spray, black face showing.",
+   "price": 630,
+   "spec": {
+    "Thickness": "1.5 in",
+    "R-value": "5.2",
+    "Bought": "60 ft x 60 in"
+   },
+   "journal": "insulation",
+   "id": "thinsulate",
+   "src": "Rolls from the cost sheet; thickness and R-value as listed by a retailer"
+  },
+  {
+   "name": "Wall steel, shiplap and birch panels",
+   "category": "Interior",
+   "purpose": "Finished interior walls you can screw anything into.",
+   "function": "The van's own ribs and cut-outs, with shiplap beside the bed and a birch panel behind the galley.",
+   "price": 542,
+   "spec": {
+    "Plywood": "4 x 8 ft sheets",
+    "Fasteners": "1/4-20 pre-bulbed steel cross nuts (100)"
+   },
+   "journal": "wood-framing",
+   "id": "walls",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Shiplap ceiling",
+   "category": "Interior",
+   "purpose": "Bright, light ceiling over the insulation.",
+   "function": "Boards run front to back between the roof ribs, drilled for the lights and fan.",
+   "price": 200,
+   "spec": {},
+   "journal": "ceiling-panels",
+   "id": "ceiling",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Floor: minicell, Baltic birch, vinyl plank",
+   "category": "Interior",
+   "purpose": "An insulated, flat, waterproof floor.",
+   "function": "1/4 and 1/2 in minicell foam between the factory ribs, 1/2 in Baltic birch glued and screwed on top, vinyl plank stuck down with Roberts R6300.",
+   "price": 632,
+   "spec": {
+    "Layers": "minicell foam, 1/2 in birch ply, vinyl plank"
+   },
+   "journal": "flooring",
+   "id": "floor",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "Rear wheel wells",
+   "category": "Vehicle",
+   "purpose": "Factory housings over the rear wheels.",
+   "function": "The garage and battery bay are laid out around them.",
+   "price": null,
+   "spec": {
+    "Between wheel wells": "54.8 in"
+   },
+   "id": "wells",
+   "src": "Overall sizes: Transit 148 in high-roof guides; 148 in regular length is assumed, the site does not say"
+  },
+  {
+   "name": "Bed frame: 8020 rails and IKEA SKORVA beams",
+   "category": "Bed",
+   "purpose": "Carries the bed lengthwise over the gear garage.",
+   "function": "Aluminium rails run along each wall. Galvanised SKORVA beams cross between them and hold the slats.",
+   "price": 300,
+   "spec": {
+    "Clear height below": "about 34 in (from photo)"
+   },
+   "journal": "bed",
+   "id": "bed-frame",
+   "src": "Bill of materials in the build journal; height scaled from a photo"
+  },
+  {
+   "name": "IKEA bed slats",
+   "category": "Bed",
+   "purpose": "Breathing base for the mattress.",
+   "function": "Full-size IKEA slats laid across the rails, held with Velcro so they lift out to reach the garage.",
+   "price": 30,
+   "spec": {
+    "Slats": "curved birch, two columns"
+   },
+   "journal": "velcro-bed-slats",
+   "id": "slats",
+   "src": "Build journal"
+  },
+  {
+   "name": "LUCID 10 in gel memory foam mattress (queen)",
+   "category": "Bed",
+   "purpose": "A real bed.",
+   "function": "Gel memory foam. Lies lengthwise, head toward the cab.",
+   "price": 286,
+   "spec": {
+    "Size": "queen, 60 x 80 in",
+    "Thickness": "10 in"
+   },
+   "journal": "bed",
+   "id": "mattress",
+   "src": "Cost sheet; queen size standard"
+  },
+  {
+   "name": "MBP quick-release fork mounts",
+   "category": "Garage",
+   "purpose": "Hold the bikes upright with the front wheel off.",
+   "function": "Quick-release blocks bolted at the rear sill. The fork clamps in and the bike stands up on its own.",
+   "price": 73,
+   "spec": {
+    "Axle": "9 x 100 mm quick release"
+   },
+   "journal": "garage",
+   "id": "fork-mounts",
+   "src": "Cost sheet and photos"
+  },
+  {
+   "name": "Mountain bike",
+   "category": "Garage",
+   "purpose": "The reason the bed is this high.",
+   "function": "Rides nose-out with the front wheel off, clamped to the sill.",
+   "price": null,
+   "spec": {},
+   "id": "bikes",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Gear tubs (2)",
+   "category": "Garage",
+   "purpose": "Climbing, paddling and camp gear sorted by activity.",
+   "function": "Stacked heavy-duty totes under the bed, strapped with a cargo net.",
+   "price": null,
+   "spec": {},
+   "journal": "gear",
+   "id": "tubs",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Garage cargo net",
+   "category": "Garage",
+   "purpose": "Stops gear sliding out when the doors open on a slope.",
+   "function": "Elastic net hooked to the bed frame and floor tie-downs.",
+   "price": null,
+   "spec": {},
+   "journal": "garage-cargo-net",
+   "id": "net",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "32 gallon fresh water tank",
+   "category": "Water",
+   "purpose": "Fresh water for the sink and rear sprayer.",
+   "function": "White polyethylene tank that straddles the passenger-side wheel well, strapped to the frame.",
+   "price": 465,
+   "spec": {
+    "Capacity": "32 US gal (121 L)",
+    "Water weight when full": "about 267 lb"
+   },
+   "journal": "water",
+   "id": "water-tank",
+   "src": "Capacity from the cost sheet; shape from photos"
+  },
+  {
+   "name": "SHURflo 4008 Revolution 3.0 pump",
+   "category": "Water",
+   "purpose": "Pressurised water at the sink and rear sprayer.",
+   "function": "12 V diaphragm pump that switches on when a tap opens; mounted on a silencing kit.",
+   "price": 120,
+   "spec": {
+    "Rating": "3.0 gal/min, 55 psi"
+   },
+   "journal": "water",
+   "id": "pump",
+   "src": "Model from the cost sheet; rating from memory, not checked"
+  },
+  {
+   "name": "SHURflo 182-200 accumulator",
+   "category": "Water",
+   "purpose": "Smooths the pump so it does not pulse.",
+   "function": "Pre-pressurised tank holds a little water at pressure; the pump cycles less and runs quieter.",
+   "price": 44,
+   "spec": {
+    "Size": "9.1 x 4.8 x 3.8 in"
+   },
+   "id": "accumulator",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "CuZn UC-200 under-counter filter",
+   "category": "Water",
+   "purpose": "Filtered drinking water.",
+   "function": "Inline filter on the plumbing board, between the pump and the tap.",
+   "price": 127,
+   "spec": {
+    "Rated capacity": "50,000 gal"
+   },
+   "id": "filter",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "Dura Faucet rear quick-connect sprayer",
+   "category": "Water",
+   "purpose": "Rinse bikes, dogs, feet and gear outside.",
+   "function": "Lockable quick-connect dock at the rear door; pump-pressured hose and sprayer.",
+   "price": 103,
+   "spec": {},
+   "journal": "water",
+   "id": "rear-shower",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Battery bay",
+   "category": "Electrical",
+   "purpose": "A plywood box holding the batteries and all charging gear.",
+   "function": "A plywood bench over the driver-side wheel well. The chargers sit on its rear end, facing the doors.",
+   "price": null,
+   "spec": {},
+   "journal": "electrical-panel",
+   "id": "bay",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Battle Born LiFePO4 100 Ah 12 V (x2)",
+   "category": "Electrical",
+   "purpose": "Stores the van's 12 V power: 200 Ah.",
+   "function": "Lithium iron phosphate with a built-in battery management system. The two are strapped to the bench over the wheel well and wired in parallel.",
+   "price": 2012,
+   "spec": {
+    "Each": "12.76 x 6.86 x 8.95 in",
+    "Weight": "31 lb each",
+    "Rated cycles": "3,000 to 5,000",
+    "Continuous": "100 A each"
+   },
+   "journal": "electricals",
+   "id": "battery",
+   "src": "Battle Born BB10012 spec sheet; two shown in the photos"
+  },
+  {
+   "name": "Victron Orion-Tr Smart 12/12-30 isolated DC-DC",
+   "category": "Electrical",
+   "purpose": "Charges the house bank from the engine while driving.",
+   "function": "Takes power from the engine's alternator while driving and charges the house batteries at the right voltage.",
+   "price": 279,
+   "spec": {
+    "Output": "30 A, 360 W",
+    "Size": "186 x 130 x 80 mm"
+   },
+   "journal": "electricals",
+   "id": "orion",
+   "src": "Size from Victron's Orion-Tr Smart manual (non-isolated page)"
+  },
+  {
+   "name": "Victron SmartSolar MPPT 100/30",
+   "category": "Electrical",
+   "purpose": "Turns roof solar into battery charge.",
+   "function": "Tracks the panels' maximum power point and charges at up to 30 A; Bluetooth app shows daily yield.",
+   "price": 240,
+   "spec": {
+    "Solar input": "up to 100 V",
+    "Charge current": "30 A",
+    "Size": "186 x 130 x 70 mm",
+    "Weight": "1.3 kg"
+   },
+   "journal": "electricals",
+   "id": "mppt",
+   "src": "Victron SmartSolar 100/30 manual"
+  },
+  {
+   "name": "Blue Sea battery switch + 250 A MRBF fuse",
+   "category": "Electrical",
+   "purpose": "One knob that disconnects the whole house system.",
+   "function": "Main on/off between the bank and everything else; a 250 A terminal fuse on the battery post protects the main cable.",
+   "price": 180,
+   "spec": {
+    "Main cable": "2/0 AWG copper"
+   },
+   "id": "switch",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "Blue Sea 150 A busbars + ATO fuse block",
+   "category": "Electrical",
+   "purpose": "Where every circuit connects.",
+   "function": "Positive and negative busbars feed a 12-way blade fuse block; each light, pump, fan and outlet has its own fuse.",
+   "price": 185,
+   "spec": {},
+   "id": "busbar",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "Victron BMV-712 battery monitor",
+   "category": "Electrical",
+   "purpose": "A fuel gauge for the battery.",
+   "function": "Shunt measures every amp in and out; shows state of charge and time remaining on the panel and over Bluetooth.",
+   "price": 219,
+   "spec": {
+    "Shunt": "500 A"
+   },
+   "id": "bmv",
+   "src": "Model from the cost sheet"
+  },
+  {
+   "name": "Kitchen cabinet",
+   "category": "Kitchen",
+   "purpose": "Galley: sink, stove, fridge, drawers.",
+   "function": "Plywood cabinets in navy blue with bar handles, holding the sink and the fridge.",
+   "price": 66,
+   "spec": {
+    "Shown at": "54 in long, 21 in deep"
+   },
+   "journal": "kitchen",
+   "id": "kitchen-cab",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "IKEA butcher-block countertop",
+   "category": "Kitchen",
+   "purpose": "Work surface.",
+   "function": "Oiled wood counter with the sink set into it.",
+   "price": 160,
+   "spec": {},
+   "journal": "kitchen",
+   "id": "counter",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "MENSARJOR 15 x 17 in stainless bar sink",
+   "category": "Kitchen",
+   "purpose": "Washing up and drinking water.",
+   "function": "16 gauge undermount stainless bowl; drains to a jug.",
+   "price": 164,
+   "spec": {
+    "Size": "15 x 17 in",
+    "Steel": "16 gauge"
+   },
+   "id": "sink",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "OWOFAN pull-down faucet",
+   "category": "Kitchen",
+   "purpose": "Tap with a sprayer.",
+   "function": "Spring pull-down head; pump starts when it opens.",
+   "price": 74,
+   "spec": {},
+   "id": "faucet",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Coleman 2-burner propane stove",
+   "category": "Kitchen",
+   "purpose": "Cooking.",
+   "function": "Portable 1 lb propane stove; used with the slider open for ventilation.",
+   "price": null,
+   "spec": {
+    "Burners": "2"
+   },
+   "id": "stove",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "TruckFridge TF130 DC fridge",
+   "category": "Kitchen",
+   "purpose": "Real refrigeration off the battery.",
+   "function": "Front-opening compressor fridge that runs straight off the batteries, built into the end of the counter.",
+   "price": 899,
+   "spec": {
+    "Outside": "29.5 H x 20.25 W x 20.75 D in",
+    "Capacity": "119 L (4.2 cu ft)",
+    "Average use": "40 Ah per 24 h",
+    "Weight": "53 lb"
+   },
+   "journal": "kitchen",
+   "id": "fridge",
+   "src": "TruckFridge manual v2.4, section 7.4"
+  },
+  {
+   "name": "Vancillary headliner shelf kit",
+   "category": "Storage",
+   "purpose": "Storage over the cab.",
+   "function": "A bracket kit that puts a shelf above the seats, in the high roof's dead space.",
+   "price": 138,
+   "spec": {
+    "Fits": "Transit medium and high roof"
+   },
+   "journal": "upgrade-overhead-cabinets",
+   "id": "shelf",
+   "src": "Cost sheet and photos"
+  },
+  {
+   "name": "Lagun swivel table + van mount",
+   "category": "Work",
+   "purpose": "A desk in front of the swivelled passenger seat.",
+   "function": "An aluminium leg on the passenger seat base. The arm swings and the top spins, so the desk meets the turned seat.",
+   "price": 328,
+   "spec": {},
+   "journal": "work-area",
+   "id": "lagun",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "MaxxAir MaxxFan 00-05100K",
+   "category": "Ventilation",
+   "purpose": "Pulls moisture and heat out; works in rain.",
+   "function": "Reversible 10-speed roof fan under a rain lid, so it can run in the wet.",
+   "price": 307,
+   "spec": {
+    "Roof opening": "14 x 14 in",
+    "Airflow": "over 900 CFM (product line)"
+   },
+   "journal": "ventilation",
+   "id": "fan",
+   "src": "MaxxAir catalog for airflow; retailer for the opening"
+  },
+  {
+   "name": "12 V recessed LED lights + dimmer",
+   "category": "Electrical",
+   "purpose": "Warm light inside.",
+   "function": "3 W recessed pucks on one dimmable circuit; a slider dimmer by the bed.",
+   "price": 106,
+   "spec": {
+    "Each": "3 W"
+   },
+   "journal": "electricals",
+   "id": "lights",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "First Alert smoke + carbon monoxide alarm",
+   "category": "Safety",
+   "purpose": "Wakes you if the stove or an idling neighbour leaks CO.",
+   "function": "Battery powered.",
+   "price": 32,
+   "spec": {},
+   "id": "co",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "Camco 5.3 gal portable toilet",
+   "category": "Bathroom",
+   "purpose": "A bathroom when there is none.",
+   "function": "Two-part portable flush toilet. The lower tank lifts off to empty.",
+   "price": 91,
+   "spec": {
+    "Tank": "5.3 gal"
+   },
+   "journal": "lockable-toilet-door",
+   "id": "toilet",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "Scopema swivel (passenger seat)",
+   "category": "Work",
+   "purpose": "Turns the passenger seat around into the living space.",
+   "function": "Plate under the factory seat lets it rotate 180 degrees to face the desk.",
+   "price": 467,
+   "spec": {},
+   "journal": "work-area",
+   "id": "swivel",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "Flatline Van Co roof rack",
+   "category": "Roof",
+   "purpose": "Mounts solar, recovery boards, antenna and the light bar; a deck to stand on.",
+   "function": "Low-profile aluminium rack bolted to the factory roof track points, no drilling.",
+   "price": 1425,
+   "spec": {},
+   "journal": "roof-rack-and-solar-panels",
+   "id": "rack",
+   "src": "Cost sheet and photos"
+  },
+  {
+   "name": "Newpowa 180 W mono solar panels (x2)",
+   "category": "Roof",
+   "purpose": "Charges the batteries whenever there is sun.",
+   "function": "360 W of monocrystalline panels on Z brackets, wired to the MPPT through a roof gland with 8 AWG cable.",
+   "price": 441,
+   "spec": {
+    "Each": "180 W, 58.35 x 26.57 x 1.38 in",
+    "Weight": "24.4 lb each",
+    "Array": "360 W"
+   },
+   "journal": "roof-rack-and-solar-panels",
+   "id": "solar",
+   "src": "Newpowa NPA180S-12H datasheet; the exact version bought is assumed"
+  },
+  {
+   "name": "X-BULL recovery boards (pair)",
+   "category": "Roof",
+   "purpose": "Self-recovery from sand, mud and snow.",
+   "function": "Wedge under a spinning tire for traction; also a shovel. Locked to the rack.",
+   "price": 104,
+   "spec": {},
+   "journal": "recovery-boards",
+   "id": "boards",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "name": "weBoost Drive X RV cell booster",
+   "category": "Work",
+   "purpose": "Usable LTE where the phone shows one bar.",
+   "function": "Roof antenna, amplifier and indoor antenna; boosts all US carriers for the Nighthawk hotspot.",
+   "price": 538,
+   "spec": {},
+   "journal": "cell-booster-internet-and-work",
+   "id": "weboost",
+   "src": "Cost sheet"
+  },
+  {
+   "name": "Front light bar on the rack",
+   "category": "Roof",
+   "purpose": "Camp light and finding trailheads at night.",
+   "function": "Wired through an exterior gland to its own switch.",
+   "price": null,
+   "spec": {},
+   "journal": "upgrade-front-light-bar-on-8020-exterior-wire-entry",
+   "id": "lightbar",
+   "src": "Placed and sized from the build photos"
+  },
+  {
+   "id": "cabling",
+   "name": "Wiring: 2/0 cable, marine duplex, lugs",
+   "category": "Electrical",
+   "purpose": "Carries power between everything.",
+   "function": "2/0 cable links the batteries, switch and busbars. Thinner tinned marine wire feeds each circuit.",
+   "price": 497,
+   "spec": {
+    "Main cable": "2/0 AWG",
+    "Branch wire": "10, 14 and 16 AWG duplex"
+   },
+   "journal": "electricals",
+   "src": "Cost sheet and photos"
+  }
+ ]
+}
