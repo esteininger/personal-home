@@ -9,10 +9,12 @@ The model and stills behind ethan.dev/van/cutaway. The page itself is `content/v
 ```bash
 cd vanforge && cargo build --release
 ./target/release/vanforge van-hi.glb 1.0      # for stills, 4.7M triangles
-./target/release/vanforge van-web.glb 0.42    # for the page
+./target/release/vanforge van-web.glb 0.42    # for the page: adaptive tessellation + lighter textures
 npx gltfpack@0.24 -i van-web.glb -o ../van.glb -cc -kn -ke -km -vp 14 -vt 14
 blender -b --factory-startup --python vf-render.py -- van-hi.glb goegap_4k.hdr out   # SHOTS=hero,rear,...
 ```
+
+Any detail below 1.0 builds the web model (`src/web.rs`). Each mesh is simplified to a world-space error budget, 0.6 mm by default (`VF_ERR=0.0004` to tighten). Flat panels collapse to a few triangles while edges, fillets and silhouettes keep theirs. Tiling textures are halved to 512 px, maps that never vary (flat normals, constant roughness) become material factors, and identical images are stored once. At 0.42 that took the page model from 25.5 MB and 1.58M triangles to 9.5 MB and 593k. The stills build at 1.0 is unchanged.
 
 Sky: "Goegap" from Poly Haven (CC0). Prices: ethan.dev/van/costs.
 

@@ -1,5 +1,5 @@
 //! Materials, scene graph and the GLB writer.
-use crate::{mesh::Mesh, tex::TexSet};
+use crate::{mesh::Mesh, tex::TexSet, web};
 use glam::{Affine3A, Vec3};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -15,7 +15,7 @@ impl Mat {
 }
 pub struct Entry { pub part: String, pub layer: &'static str, pub mat: String, pub mesh: Mesh, pub inst: Vec<Affine3A> }
 #[derive(Default)]
-pub struct Scene { pub tex: Vec<TexSet>, pub mats: BTreeMap<String, Mat>, pub items: Vec<Entry> }
+pub struct Scene { pub tex: Vec<TexSet>, pub mats: BTreeMap<String, Mat>, pub items: Vec<Entry>, /** web build: lighter textures */ pub web: bool }
 
 impl Scene {
     pub fn mat(&mut self, n: &str, m: Mat) { self.mats.insert(n.into(), m); }
@@ -31,13 +31,17 @@ impl Scene {
         let mut bin: Vec<u8> = vec![]; let (mut views, mut acc, mut meshes, mut nodes, mut images, mut textures) = (vec![], vec![], vec![], vec![], vec![], vec![]);
         let mut view = |bin: &mut Vec<u8>, d: &[u8], target: Option<u32>| -> usize { while bin.len() % 4 != 0 { bin.push(0); } let o = bin.len(); bin.extend_from_slice(d);
             let mut j = json!({"buffer":0,"byteOffset":o,"byteLength":d.len()}); if let Some(t) = target { j["target"] = json!(t); } views.push(j); views.len() - 1 };
-        let mut tex_ids: Vec<[Option<usize>; 3]> = vec![];
-        for t in &self.tex { let mut ids = [None; 3]; for (k, (d, q)) in [(&t.base, 88u8), (&t.normal, 92), (&t.orm, 85)].iter().enumerate() { if d.is_empty() { continue; }
+        // tex_ids[t] = ([base, normal, orm] texture indices, roughness/metal factors when the ORM map was constant)
+        let mut tex_ids: Vec<([Option<usize>; 3], Option<(f32, f32)>)> = vec![]; let mut seen: std::collections::HashMap<Vec<u8>, usize> = Default::default();
+        for t in &self.tex { let t = if self.web { web::shrink(t, 1024) } else { TexSet { base: t.base.clone(), normal: t.normal.clone(), orm: t.orm.clone(), n: t.n } };
+            let orm_k = if self.web { web::constant_orm(&t.orm) } else { None }; let drop_n = self.web && web::flat_normal(&t.normal);
+            let mut ids = [None; 3]; for (k, (d, q)) in [(&t.base, 88u8), (&t.normal, 92), (&t.orm, 85)].iter().enumerate() { if d.is_empty() || (k == 1 && drop_n) || (k == 2 && orm_k.is_some()) { continue; }
             let mut o = vec![]; image::codecs::jpeg::JpegEncoder::new_with_quality(&mut o, *q).encode(d, t.n.0, t.n.1, image::ExtendedColorType::Rgb8).expect("jpeg");
-            let bv = view(&mut bin, &o, None); images.push(json!({"bufferView":bv,"mimeType":"image/jpeg"})); textures.push(json!({"source":images.len()-1,"sampler":0})); ids[k] = Some(textures.len() - 1); } tex_ids.push(ids); }
+            if let Some(&ti) = seen.get(&o) { ids[k] = Some(ti); continue; }
+            let bv = view(&mut bin, &o, None); images.push(json!({"bufferView":bv,"mimeType":"image/jpeg"})); textures.push(json!({"source":images.len()-1,"sampler":0})); ids[k] = Some(textures.len() - 1); seen.insert(o, textures.len() - 1); } tex_ids.push((ids, orm_k)); }
         let names: Vec<&String> = self.mats.keys().collect();
         let mats: Vec<Value> = self.mats.iter().map(|(n, m)| { let mut pbr = json!({"baseColorFactor":[m.col.x,m.col.y,m.col.z,1.0],"roughnessFactor":m.rough,"metallicFactor":m.metal}); let mut j = json!({"name":n}); let mut ext = json!({});
-            if let Some(t) = m.tex { let i = tex_ids[t]; pbr["baseColorTexture"] = json!({"index":i[0]}); if let Some(o) = i[2] { pbr["metallicRoughnessTexture"] = json!({"index":o}); } if let Some(q) = i[1] { j["normalTexture"] = json!({"index":q,"scale":m.bump}); } if m.emit_tex { j["emissiveTexture"] = json!({"index":i[0]}); } }
+            if let Some(t) = m.tex { let (i, k) = tex_ids[t]; if let Some((r, mt)) = k { pbr["roughnessFactor"] = json!(m.rough * r); pbr["metallicFactor"] = json!(m.metal * mt); } pbr["baseColorTexture"] = json!({"index":i[0]}); if let Some(o) = i[2] { pbr["metallicRoughnessTexture"] = json!({"index":o}); } if let Some(q) = i[1] { j["normalTexture"] = json!({"index":q,"scale":m.bump}); } if m.emit_tex { j["emissiveTexture"] = json!({"index":i[0]}); } }
             j["pbrMetallicRoughness"] = pbr; if m.emit_s > 0. { j["emissiveFactor"] = json!([m.emit.x,m.emit.y,m.emit.z]); ext["KHR_materials_emissive_strength"] = json!({"emissiveStrength":m.emit_s}); }
             if m.coat > 0. { ext["KHR_materials_clearcoat"] = json!({"clearcoatFactor":m.coat,"clearcoatRoughnessFactor":0.04}); } if m.trans > 0. { ext["KHR_materials_transmission"] = json!({"transmissionFactor":m.trans}); }
             if m.sheen > 0. { ext["KHR_materials_sheen"] = json!({"sheenColorFactor":[m.sheen,m.sheen,m.sheen],"sheenRoughnessFactor":0.5}); } if ext != json!({}) { j["extensions"] = ext; } j }).collect();

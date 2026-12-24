@@ -1,5 +1,5 @@
 //! vanforge OUT.glb [detail]   detail 1.0 for stills, 0.55 for the web page.
-mod body; mod cloth; mod fitout; mod mesh; mod scene; mod tex;
+mod body; mod cloth; mod fitout; mod mesh; mod scene; mod tex; mod web;
 use glam::Vec3; use scene::{Mat, Scene}; use tex::{self as t, Label};
 fn c(r: f32, g: f32, b: f32) -> Vec3 { Vec3::new(r, g, b) }
 
@@ -32,6 +32,10 @@ fn materials(s: &mut Scene) {
 fn main() {
     let a: Vec<String> = std::env::args().collect(); let out = a.get(1).cloned().unwrap_or("van.glb".into()); let q: f32 = a.get(2).and_then(|x| x.parse().ok()).unwrap_or(1.0); let t0 = std::time::Instant::now();
     let mut s = Scene::default(); materials(&mut s); eprintln!("textures {:.1}s", t0.elapsed().as_secs_f32()); body::build(&mut s, q); eprintln!("body {:.1}s", t0.elapsed().as_secs_f32()); fitout::build(&mut s, q); eprintln!("fit-out {:.1}s", t0.elapsed().as_secs_f32());
+    // Below detail 1.0 this is the web model: adaptive tessellation to a world-space error budget, lighter textures.
+    if q < 1.0 { s.web = true; let err = std::env::var("VF_ERR").ok().and_then(|x| x.parse().ok()).unwrap_or(0.0006f32); let before: usize = s.items.iter().map(|e| e.mesh.i.len() / 3).sum();
+        { use rayon::prelude::*; s.items.par_iter_mut().for_each(|e| web::simplify(&mut e.mesh, err)); }
+        let after: usize = s.items.iter().map(|e| e.mesh.i.len() / 3).sum(); eprintln!("adaptive tessellation at {:.1} mm: {before} -> {after} triangles {:.1}s", err * 1000., t0.elapsed().as_secs_f32()); }
     let (tv, tt): (usize, usize) = s.items.iter().fold((0, 0), |c, e| (c.0 + e.mesh.p.len(), c.1 + e.mesh.i.len() / 3)); let bad: Vec<String> = s.items.iter().filter(|e| e.mesh.p.iter().chain(&e.mesh.n).any(|p| !p.is_finite())).map(|e| format!("{}/{}", e.part, e.mat)).collect(); if !bad.is_empty() { eprintln!("NON-FINITE geometry in {bad:?}"); std::process::exit(2); }
     s.write(&out).expect("write glb"); let parts: std::collections::BTreeSet<_> = s.items.iter().map(|e| e.part.as_str()).collect(); println!("{out}: {} parts, {} meshes, {tv} vertices, {tt} triangles, {} textures, {:.1} MB, {:.1}s", parts.len(), s.items.len(), s.tex.len(), std::fs::metadata(&out).unwrap().len() as f32 / 1e6, t0.elapsed().as_secs_f32());
 }
